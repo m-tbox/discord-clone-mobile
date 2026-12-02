@@ -1,9 +1,10 @@
-import { Text, View } from 'react-native'
+import { Stack } from "expo-router";
 
 export default function AuthLayout() {
-    return (
-        <View>
-            <Text>AuthLayout</Text>
-        </View>
-    )
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="signup" />
+      <Stack.Screen name="signin" />
+    </Stack>
+  );
 }
