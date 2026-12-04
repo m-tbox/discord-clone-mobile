@@ -10,6 +10,16 @@ export interface SignUpFormErrors {
   password?: string;
 }
 
+export interface SignInFormErrors {
+  email?: string;
+  password?: string;
+}
+
+export interface SignInFormValues {
+  email: string;
+  password: string;
+}
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NAME_REGEX = /^[a-zA-Z\u00C0-\u024F\s'-]+$/;
 const CODE_REGEX = /^\d{6}$/;
@@ -112,4 +122,16 @@ export function getClerkErrorMessage(error: unknown): string {
   }
 
   return "Something went wrong. Please try again.";
+}
+
+export function validateSignInForm(values: SignInFormValues): SignInFormErrors {
+  const errors: SignInFormErrors = {};
+
+  const emailError = validateEmail(values.email);
+  if (emailError) errors.email = emailError;
+
+  const passwordError = validatePassword(values.password);
+  if (passwordError) errors.password = passwordError;
+
+  return errors;
 }

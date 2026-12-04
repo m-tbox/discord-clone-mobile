@@ -1,6 +1,5 @@
-import { createAppStyles } from "@/assets/styles/app.styles";
 import SafeScreen from "@/components/SafeScreen";
-import useTheme, { ThemeProvider } from "@/hooks/useTheme";
+import { ThemeProvider } from "@/hooks/useTheme";
 import { ClerkProvider, useAuth } from "@clerk/expo";
 import { tokenCache } from "@clerk/expo/token-cache";
 import { Stack } from "expo-router";
@@ -29,8 +28,6 @@ export default function RootLayout() {
 }
 
 function AppNavigator() {
-  const { colors } = useTheme();
-  const appStyles = createAppStyles(colors);
   const { isSignedIn, isLoaded } = useAuth();
 
   if (!isLoaded) {
@@ -38,12 +35,7 @@ function AppNavigator() {
   }
 
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: appStyles.contentContainer,
-      }}
-    >
+    <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!isSignedIn}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>

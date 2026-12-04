@@ -12,6 +12,11 @@ export interface ColorScheme {
     warning: string;
     danger: string;
     shadow: string;
+    accentColor: string;
+    dividerLineColor: string;
+    bannerErrorBg: string;
+    bannerSuccessBg: string;
+    cardBackground: string;
     gradients: {
         background: [string, string];
         surface: [string, string];
@@ -40,6 +45,11 @@ const lightColors: ColorScheme = {
     warning: "#D88716",
     danger: "#D94468",
     shadow: "#21105A",
+    accentColor: "#5638F5",
+    dividerLineColor: "#E6E0F2",
+    bannerErrorBg: "rgba(217, 68, 104, 0.1)",
+    bannerSuccessBg: "rgba(15, 159, 120, 0.1)",
+    cardBackground: "#eae6fa",
     gradients: {
         background: ["#F7F5FF", "#EEE9FF"],
         surface: ["#FFFFFF", "#F7F3FF"],
@@ -68,6 +78,11 @@ const darkColors: ColorScheme = {
     warning: "#FFC45C",
     danger: "#FF7896",
     shadow: "#05020D",
+    accentColor: "#5B8CFF",
+    dividerLineColor: "#232952",
+    bannerErrorBg: "rgba(255, 120, 150, 0.14)",
+    bannerSuccessBg: "rgba(69, 214, 174, 0.14)",
+    cardBackground: "#392c6b",
     gradients: {
         background: ["#100B25", "#1A1040"],
         surface: ["#1B1438", "#271B4D"],

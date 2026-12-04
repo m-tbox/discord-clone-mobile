@@ -34,8 +34,9 @@
           "imageWidth": 76
         }
       ],
-      "@clerk/expo",
-      "expo-secure-store"
+      ["@clerk/expo", { "appleSignIn": false }],
+      "expo-secure-store",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,

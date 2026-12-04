@@ -1,8 +1,10 @@
+import { createAuthStyles } from "@/assets/styles/auth.styles";
+import AuthHeader from "@/components/AuthHeader";
 import Button from "@/components/Button";
-import GoogleIcon from "@/components/GoogleIcon";
 import Input from "@/components/Input";
 import StatusBanner from "@/components/StatusBanner";
 import VerifyEmailView from "@/components/VerifyEmailView";
+import { APP_STRINGS } from "@/constants/strings";
 import useTheme from "@/hooks/useTheme";
 import {
   getClerkErrorMessage,
@@ -11,34 +13,29 @@ import {
   validateSignUpForm,
   validateVerificationCode,
 } from "@/utils/validation";
-import { useSignUp, useSSO } from "@clerk/expo";
-import { Image } from "expo-image";
-import * as Linking from "expo-linking";
-import { Link, useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
-import * as WebBrowser from "expo-web-browser";
+import { useAuth, useSignUp, useSSO } from "@clerk/expo";
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { useRouter } from "expo-router";
 import { type ComponentRef, useEffect, useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   type TextInput,
-  View,
+  View
 } from "react-native";
 
-WebBrowser.maybeCompleteAuthSession();
-
-const logoDark = require("@/assets/images/logo-dark.jpeg");
-const logoLight = require("@/assets/images/logo-light.jpeg");
+// WebBrowser.maybeCompleteAuthSession();
 
 export default function SignUp() {
-  const { colors, isDarkMode } = useTheme();
+  const { colors } = useTheme();
   const router = useRouter();
-  const { isLoaded, signUp, fetchStatus } = useSignUp();
+  const { isLoaded } = useAuth();
+  const { signUp, fetchStatus } = useSignUp();
   const { startSSOFlow } = useSSO();
+
+  const authStyles = createAuthStyles(colors);
 
   const fullNameRef = useRef<ComponentRef<typeof TextInput>>(null);
   const emailRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -67,21 +64,14 @@ export default function SignUp() {
     return () => clearTimeout(timer);
   }, [resendCooldown]);
 
-  const accentColor = isDarkMode ? "#5B8CFF" : colors.primary;
-  const iconColor = isDarkMode ? "#8E96B8" : colors.textMuted;
-  const dividerLineColor = isDarkMode ? "#232952" : colors.border;
-
   const handleGoogleSignUp = async () => {
     if (isGoogleLoading || isSubmitting) return;
+
     setServerError(undefined);
     setIsGoogleLoading(true);
 
     try {
-      const redirectUrl = Linking.createURL("/sso-callback");
-      const { createdSessionId, setActive } = await startSSOFlow({
-        strategy: "oauth_google",
-        redirectUrl,
-      });
+      const { createdSessionId, setActive } = await startSSOFlow({ strategy: "oauth_google" });
 
       if (createdSessionId && setActive) {
         await setActive({ session: createdSessionId });
@@ -240,64 +230,25 @@ export default function SignUp() {
   }
 
   return (
-    <View
-      style={[
-        styles.screen,
-        {
-          backgroundColor: colors.bg,
-          backgroundImage: `linear-gradient(180deg, ${colors.gradients.background[0]} 0%, ${colors.gradients.background[1]} 100%)`,
-        },
-      ]}
-    >
+    <View style={authStyles.container}>
       <KeyboardAvoidingView
-        style={styles.flex}
+        style={authStyles.flex}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={authStyles.scrollContent}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.header}>
-            <View
-              style={[
-                styles.logoContainer,
-                {
-                  shadowColor: colors.gradients.primary[1],
-                },
-              ]}
-            >
-              <Image
-                source={isDarkMode ? logoDark : logoLight}
-                style={styles.logo}
-                contentFit="cover"
-              />
-            </View>
-
-            <Text style={[styles.brand, { color: colors.text }]}>CHATTER</Text>
-
-            <Text style={[styles.title, { color: colors.text }]}>
-              Create your{" "}
-              <Text style={{ color: accentColor }}>account</Text>
-            </Text>
-
-            <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-              Join our community and start chatting{"\n"}with amazing people.
-            </Text>
-
-            <View style={styles.signInRow}>
-              <Text style={[styles.signInPrompt, { color: colors.textMuted }]}>
-                Already have an account?{" "}
-              </Text>
-              <Link href="/(auth)/signin" asChild>
-                <Pressable hitSlop={8}>
-                  <Text style={[styles.signInLink, { color: accentColor }]}>
-                    Sign in
-                  </Text>
-                </Pressable>
-              </Link>
-            </View>
-          </View>
+          <AuthHeader
+            styles={authStyles}
+            headingText={APP_STRINGS.auth.signup.title}
+            headingAccentText={APP_STRINGS.auth.signup.titleAccent}
+            subHeadingText={APP_STRINGS.auth.signup.subHeadingText}
+            authRowText={APP_STRINGS.auth.signup.authRowText}
+            authRouteNameText={APP_STRINGS.auth.signup.authRouteNameText}
+            authRoute={"/(auth)/signin"}
+          />
 
           <Button
             title="Continue with Google"
@@ -305,19 +256,21 @@ export default function SignUp() {
             loading={isGoogleLoading}
             disabled={isSubmitting}
             onPress={handleGoogleSignUp}
-            leftIcon={<GoogleIcon size={20} />}
+            leftIcon={
+              <Ionicons
+                name={"logo-google"}
+                color={colors.text}
+                size={18}
+              />
+            }
           />
 
-          <View style={styles.dividerRow}>
-            <View
-              style={[styles.dividerLine, { backgroundColor: dividerLineColor }]}
-            />
-            <Text style={[styles.dividerText, { color: colors.textMuted }]}>
+          <View style={authStyles.dividerRow}>
+            <View style={authStyles.dividerLine} />
+            <Text style={authStyles.dividerText}>
               or
             </Text>
-            <View
-              style={[styles.dividerLine, { backgroundColor: dividerLineColor }]}
-            />
+            <View style={authStyles.dividerLine} />
           </View>
 
           <Button
@@ -326,22 +279,18 @@ export default function SignUp() {
             disabled={isSubmitting || isGoogleLoading}
             onPress={handleContinueWithEmail}
             leftIcon={
-              <SymbolView
-                name={{
-                  ios: "envelope",
-                  android: "mail",
-                  web: "mail",
-                }}
+              <Ionicons
+                name={"mail"}
+                color={colors.text}
                 size={18}
-                tintColor={colors.text}
               />
             }
-            style={styles.emailOptionButton}
+            style={authStyles.emailOptionButton}
           />
 
-          {serverError ? <StatusBanner message={serverError} tone="error" /> : null}
+          {serverError && <StatusBanner message={serverError} tone="error" />}
 
-          <View style={styles.form}>
+          <View style={authStyles.form}>
             <Input
               ref={fullNameRef}
               value={fullName}
@@ -360,14 +309,10 @@ export default function SignUp() {
               onSubmitEditing={() => emailRef.current?.focus()}
               error={fieldErrors.fullName}
               leftIcon={
-                <SymbolView
-                  name={{
-                    ios: "person",
-                    android: "person",
-                    web: "person",
-                  }}
+                <Ionicons
+                  name={"person-outline"}
+                  color={colors.textMuted}
                   size={18}
-                  tintColor={iconColor}
                 />
               }
             />
@@ -392,14 +337,10 @@ export default function SignUp() {
               onSubmitEditing={() => passwordRef.current?.focus()}
               error={fieldErrors.email}
               leftIcon={
-                <SymbolView
-                  name={{
-                    ios: "envelope",
-                    android: "mail",
-                    web: "mail",
-                  }}
+                <Ionicons
+                  name={"mail-outline"}
+                  color={colors.textMuted}
                   size={18}
-                  tintColor={iconColor}
                 />
               }
             />
@@ -419,38 +360,33 @@ export default function SignUp() {
               textContentType="newPassword"
               autoComplete="new-password"
               returnKeyType="done"
-              onSubmitEditing={handleSignUp}
               error={fieldErrors.password}
               leftIcon={
-                <SymbolView
-                  name={{
-                    ios: "lock",
-                    android: "lock",
-                    web: "lock",
-                  }}
+                <Ionicons
+                  name={"lock-closed-outline"}
+                  color={colors.textMuted}
                   size={18}
-                  tintColor={iconColor}
                 />
               }
             />
 
             <Button
-              title="Create account"
+              title={APP_STRINGS.auth.signup.button}
               variant="primary"
               loading={isSubmitting || fetchStatus === "fetching"}
               disabled={isGoogleLoading}
               onPress={handleSignUp}
-              style={styles.submitButton}
+              style={authStyles.submitButton}
             />
           </View>
 
-          <Text style={[styles.legalText, { color: colors.textMuted }]}>
+          <Text style={[authStyles.legalText, { color: colors.textMuted }]}>
             By creating an account, you agree to our{"\n"}
-            <Text style={[styles.legalLink, { color: accentColor }]}>
+            <Text style={authStyles.legalLink}>
               Terms of Service
             </Text>{" "}
             and{" "}
-            <Text style={[styles.legalLink, { color: accentColor }]}>
+            <Text style={authStyles.legalLink}>
               Privacy Policy
             </Text>
             .
@@ -460,101 +396,3 @@ export default function SignUp() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
-  flex: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: 24,
-    paddingTop: 20,
-    paddingBottom: 28,
-    justifyContent: "center",
-  },
-  header: {
-    alignItems: "center",
-    marginBottom: 22,
-  },
-  logoContainer: {
-    width: 72,
-    height: 72,
-    borderRadius: 22,
-    overflow: "hidden",
-    marginBottom: 12,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 16,
-    elevation: 8,
-  },
-  logo: {
-    width: "100%",
-    height: "100%",
-  },
-  brand: {
-    fontSize: 20,
-    fontWeight: "800",
-    letterSpacing: 3.5,
-    marginBottom: 14,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "800",
-    letterSpacing: -0.3,
-    textAlign: "center",
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: "center",
-    marginBottom: 16,
-  },
-  signInRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  signInPrompt: {
-    fontSize: 13.5,
-  },
-  signInLink: {
-    fontSize: 13.5,
-    fontWeight: "600",
-  },
-  dividerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    marginVertical: 16,
-  },
-  dividerLine: {
-    flex: 1,
-    height: StyleSheet.hairlineWidth,
-  },
-  dividerText: {
-    fontSize: 13,
-    fontWeight: "500",
-  },
-  emailOptionButton: {
-    marginBottom: 16,
-  },
-  form: {
-    gap: 12,
-  },
-  submitButton: {
-    marginTop: 4,
-  },
-  legalText: {
-    fontSize: 12,
-    lineHeight: 18,
-    textAlign: "center",
-    marginTop: 18,
-  },
-  legalLink: {
-    fontWeight: "600",
-  },
-});

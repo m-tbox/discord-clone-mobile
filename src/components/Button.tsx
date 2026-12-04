@@ -1,15 +1,15 @@
+import { createButtonStyles } from "@/assets/styles/button.styles";
 import useTheme from "@/hooks/useTheme";
 import { type ReactNode } from "react";
 import {
   ActivityIndicator,
   Pressable,
-  StyleSheet,
   Text,
   View,
   type PressableProps,
   type StyleProp,
   type TextStyle,
-  type ViewStyle,
+  type ViewStyle
 } from "react-native";
 
 export type ButtonVariant =
@@ -44,50 +44,23 @@ export default function Button({
   textStyle,
   ...pressableProps
 }: ButtonProps) {
-  const { colors, isDarkMode } = useTheme();
+  const { colors } = useTheme();
   const isDisabled = disabled || loading;
+  const buttonStyles = createButtonStyles(colors);
+
 
   const variantContainerStyle: ViewStyle = (() => {
     switch (variant) {
       case "primary":
-        return {
-          backgroundColor: colors.primary,
-          backgroundImage: `linear-gradient(90deg, ${colors.gradients.primary[0]} 0%, ${colors.gradients.primary[1]} 50%, ${colors.gradients.primary[2]} 100%)`,
-          shadowColor: colors.gradients.primary[1],
-          shadowOffset: { width: 0, height: 6 },
-          shadowOpacity: 0.35,
-          shadowRadius: 12,
-          elevation: 6,
-        };
+        return buttonStyles.primary;
       case "secondary":
-        return {
-          backgroundColor: isDarkMode ? "#171E45" : colors.surface,
-          borderWidth: 1,
-          borderColor: isDarkMode ? "#283264" : colors.border,
-        };
+        return buttonStyles.secondary;
       case "light":
-        return {
-          backgroundColor: "#FFFFFF",
-          borderWidth: isDarkMode ? 0 : 1,
-          borderColor: colors.border,
-          shadowColor: colors.shadow,
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: isDarkMode ? 0.25 : 0.08,
-          shadowRadius: 8,
-          elevation: 3,
-        };
+        return buttonStyles.light;
       case "outline":
-        return {
-          backgroundColor: "transparent",
-          borderWidth: 1,
-          borderColor: colors.border,
-        };
+        return buttonStyles.outline;
       case "ghost":
-        return {
-          backgroundColor: "transparent",
-          height: "auto",
-          paddingHorizontal: 8,
-        };
+        return buttonStyles.ghost;
     }
   })();
 
@@ -111,10 +84,10 @@ export default function Button({
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
       style={({ pressed }) => [
-        styles.base,
+        buttonStyles.base,
         variantContainerStyle,
-        isDisabled && styles.disabled,
-        pressed && !isDisabled && styles.pressed,
+        isDisabled && buttonStyles.disabled,
+        pressed && !isDisabled && buttonStyles.pressed,
         style,
       ]}
       {...pressableProps}
@@ -122,56 +95,21 @@ export default function Button({
       {loading ? (
         <ActivityIndicator size="small" color={variantTextColor} />
       ) : (
-        <View style={styles.content}>
-          {leftIcon ? <View style={styles.iconSlot}>{leftIcon}</View> : null}
+        <View style={buttonStyles.content}>
+          {leftIcon ? <View style={buttonStyles.iconSlot}>{leftIcon}</View> : null}
           <Text
             style={[
-              styles.label,
-              variant === "ghost" && styles.ghostLabel,
+              buttonStyles.label,
+              variant === "ghost" && buttonStyles.ghostLabel,
               { color: variantTextColor },
               textStyle,
             ]}
           >
             {title}
           </Text>
-          {rightIcon ? <View style={styles.iconSlot}>{rightIcon}</View> : null}
+          {rightIcon ? <View style={buttonStyles.iconSlot}>{rightIcon}</View> : null}
         </View>
       )}
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  base: {
-    height: 54,
-    borderRadius: 27,
-    paddingHorizontal: 20,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  content: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-  },
-  iconSlot: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  label: {
-    fontSize: 16,
-    fontWeight: "600",
-    letterSpacing: 0.2,
-  },
-  ghostLabel: {
-    fontSize: 14,
-  },
-  pressed: {
-    opacity: 0.88,
-    transform: [{ scale: 0.99 }],
-  },
-  disabled: {
-    opacity: 0.55,
-  },
-});

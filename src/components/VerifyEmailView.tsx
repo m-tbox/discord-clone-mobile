@@ -1,16 +1,17 @@
+import { createAuthStyles } from "@/assets/styles/auth.styles";
 import Button from "@/components/Button";
 import Input from "@/components/Input";
 import StatusBanner from "@/components/StatusBanner";
+import { APP_STRINGS } from "@/constants/strings";
 import useTheme from "@/hooks/useTheme";
-import { SymbolView } from "expo-symbols";
+import Ionicons from "@react-native-vector-icons/ionicons";
 import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
-  View,
+  View
 } from "react-native";
 
 export interface VerifyEmailViewProps {
@@ -46,58 +47,40 @@ export default function VerifyEmailView({
   const { colors, isDarkMode } = useTheme();
   const accentColor = isDarkMode ? "#5B8CFF" : colors.primary;
   const iconColor = isDarkMode ? "#8E96B8" : colors.textMuted;
+  const authStyles = createAuthStyles(colors);
 
   return (
     <View
-      style={[
-        styles.screen,
-        {
-          backgroundColor: colors.bg,
-          backgroundImage: `linear-gradient(180deg, ${colors.gradients.background[0]} 0%, ${colors.gradients.background[1]} 100%)`,
-        },
-      ]}
-    >
+      style={authStyles.screen}>
       <KeyboardAvoidingView
-        style={styles.flex}
+        style={authStyles.flex}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={authStyles.verfiyCodeScrollContent}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.badgeOuter}>
+          <View style={authStyles.badgeOuter}>
             <View
-              style={[
-                styles.badgeInner,
-                {
-                  backgroundColor: isDarkMode ? "#171E45" : colors.surface,
-                  borderColor: isDarkMode ? "#2E3872" : colors.border,
-                },
-              ]}
-            >
-              <SymbolView
-                name={{
-                  ios: "checkmark.seal",
-                  android: "mark_email_read",
-                  web: "mark_email_read",
-                }}
+              style={authStyles.badgeInner}>
+              <Ionicons name={"shield-checkmark-outline"}
                 size={34}
-                tintColor={accentColor}
+                color={accentColor}
               />
             </View>
           </View>
 
-          <Text style={[styles.brand, { color: colors.text }]}>CHATTER</Text>
+          <Text style={authStyles.brand}> {APP_STRINGS.appName} </Text>
 
-          <Text style={[styles.title, { color: colors.text }]}>
+          <Text style={authStyles.title}>
             Verify your{" "}
-            <Text style={{ color: accentColor }}>email</Text>
+            <Text style={authStyles.accentText}>email</Text>
           </Text>
 
-          <Text style={[styles.subtitle, { color: colors.textMuted }]}>
+          <Text style={authStyles.subtitle}>
             We sent a 6-digit verification code to{"\n"}
-            <Text style={[styles.emailHighlight, { color: colors.text }]}>
+            <Text style={authStyles.verifyEmailHighlight}>
               {email}
             </Text>
           </Text>
@@ -111,7 +94,7 @@ export default function VerifyEmailView({
             />
           ) : null}
 
-          <View style={styles.form}>
+          <View style={authStyles.form}>
             <Input
               value={code}
               onChangeText={(text) => onChangeCode(text.replace(/[^0-9]/g, ""))}
@@ -120,18 +103,12 @@ export default function VerifyEmailView({
               maxLength={6}
               textContentType="oneTimeCode"
               autoComplete="one-time-code"
-              returnKeyType="done"
               onSubmitEditing={onVerify}
               error={codeError}
               leftIcon={
-                <SymbolView
-                  name={{
-                    ios: "key",
-                    android: "key",
-                    web: "key",
-                  }}
+                <Ionicons name={"key-outline"}
                   size={18}
-                  tintColor={iconColor}
+                  color={iconColor}
                 />
               }
             />
@@ -141,12 +118,12 @@ export default function VerifyEmailView({
               variant="primary"
               loading={isSubmitting}
               onPress={onVerify}
-              style={styles.verifyButton}
+              style={authStyles.verifyButton}
             />
           </View>
 
-          <View style={styles.resendRow}>
-            <Text style={[styles.resendPrompt, { color: colors.textMuted }]}>
+          <View style={authStyles.resendCodeRow}>
+            <Text style={authStyles.resendCodePrompt}>
               Didn&apos;t receive the code?{" "}
             </Text>
             <Pressable
@@ -156,7 +133,7 @@ export default function VerifyEmailView({
             >
               <Text
                 style={[
-                  styles.resendLink,
+                  authStyles.resendCodeLink,
                   {
                     color:
                       resendCooldown > 0 ? colors.textMuted : accentColor,
@@ -176,92 +153,16 @@ export default function VerifyEmailView({
             disabled={isSubmitting}
             onPress={onBack}
             leftIcon={
-              <SymbolView
-                name={{
-                  ios: "arrow.left",
-                  android: "arrow_back",
-                  web: "arrow_back",
-                }}
+              <Ionicons name={"arrow-back"}
                 size={16}
-                tintColor={colors.primary}
+                color={colors.primary}
               />
+
             }
-            style={styles.backButton}
+            style={authStyles.backButton}
           />
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
-  flex: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: "center",
-    paddingHorizontal: 24,
-    paddingVertical: 32,
-  },
-  badgeOuter: {
-    alignItems: "center",
-    marginBottom: 14,
-  },
-  badgeInner: {
-    width: 72,
-    height: 72,
-    borderRadius: 24,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  brand: {
-    fontSize: 18,
-    fontWeight: "800",
-    letterSpacing: 3.5,
-    textAlign: "center",
-    marginBottom: 20,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "800",
-    textAlign: "center",
-    marginBottom: 10,
-  },
-  subtitle: {
-    fontSize: 14,
-    lineHeight: 21,
-    textAlign: "center",
-    marginBottom: 24,
-  },
-  emailHighlight: {
-    fontWeight: "600",
-  },
-  form: {
-    gap: 14,
-  },
-  verifyButton: {
-    marginTop: 4,
-  },
-  resendRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 22,
-  },
-  resendPrompt: {
-    fontSize: 14,
-  },
-  resendLink: {
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  backButton: {
-    marginTop: 14,
-    alignSelf: "center",
-  },
-});
